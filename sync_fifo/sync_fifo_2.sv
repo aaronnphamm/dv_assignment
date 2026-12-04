@@ -38,6 +38,8 @@ module sync_fifo #(
     logic [DATA_W - 1:0] fifo [0:FIFO_DEPTH - 1];
     always_ff @ (posedge clk) begin
         if (!rst_n) begin
+            r_ptr <= 0;
+            w_ptr <= 0;
             for (int i = 0; i < FIFO_DEPTH; i++) begin
                 fifo[i] <= 'b0;
             end

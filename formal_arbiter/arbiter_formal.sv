@@ -26,6 +26,7 @@ module arbiter_formal (
     always @(posedge clk) begin
         if (rst_n) begin
             //TODO: write an assert to detect mutual exclusion
+            assert ($onehot0(grant)); // at most one grant
         end
     end
 
@@ -39,11 +40,17 @@ module arbiter_formal (
     end
 
     
-    //Property C: Bounded fairness
+// Property C: Bounded Fairness
+for (genvar i = 0; i < 4; i++) begin : grant_fairness // generate property for each request
+    logic [1:0] cycles_missed;
+
     always @(posedge clk) begin
-        if (!rst_n) begin
-            //TODO: add code to detect bounded fairness
+        if (!rst_n || !req[i] || grant[i]) begin // reset counter if any occurs
+            cycles_missed <= 2'd0;
+        end else begin
+            assert (cycles_missed < 2'd3); // ensure 4+ missed cycles do not occur
+            cycles_missed <= cycles_missed + 2'd1;
         end
     end
-
+end
 endmodule
